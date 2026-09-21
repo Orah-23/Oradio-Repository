@@ -252,4 +252,4 @@ All rights reserved. This project and its source code are the intellectual prope
 
 ---
 
-*Built with Django by Oratile*
+*Built with Django by F.O. Kgatlhanye*
