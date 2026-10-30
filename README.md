@@ -164,8 +164,8 @@ oradio/
 
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
-cd oradio
+git clone https://github.com/Orah-23/Oradio-Repository.git
+cd Oradio-Repository
 
 # 2. Create and activate a virtual environment
 python -m venv venv
