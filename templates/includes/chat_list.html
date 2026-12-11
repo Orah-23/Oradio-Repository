@@ -1,0 +1,27 @@
+{% load oradio_tags %}
+{# Params: conversations, other (optional – highlights the open chat) #}
+{% for conv in conversations %}
+<a href="{% url 'conversation' conv.user.id %}" class="chat-row {% if other and conv.user.id == other.id %}is-active{% endif %} {% if conv.unread %}has-unread{% endif %}">
+    <span class="avatar avatar--lg {% if conv.user.is_online %}is-online{% endif %}"><img src="{{ conv.user.avatar_url }}" alt="" /></span>
+    <div class="chat-row__body">
+        <div class="chat-row__top">
+            <span class="chat-row__name">{{ conv.user.display_name }}</span>
+            <span class="chat-row__time">{{ conv.last_msg.created|chat_stamp }}</span>
+        </div>
+        <div class="chat-row__bottom">
+            <span class="chat-row__preview">
+                {% if conv.last_msg.sender_id == user.id %}{% icon 'ticks' 'ticks' %}{% endif %}
+                {% if conv.last_msg.audio %}{% icon 'mic' %}{% endif %}
+                {{ conv.last_msg.preview|truncatechars:48 }}
+            </span>
+            {% if conv.unread %}<span class="unread-pill">{{ conv.unread }}</span>{% endif %}
+        </div>
+    </div>
+</a>
+{% empty %}
+<div class="empty">
+    {% icon 'chat' %}
+    <h2>No chats yet</h2>
+    <p>Tap <a href="{% url 'new-chat' %}" style="color:var(--accent);font-weight:600">new chat</a> to say hello.</p>
+</div>
+{% endfor %}

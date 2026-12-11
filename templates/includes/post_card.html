@@ -1,0 +1,38 @@
+{% load oradio_tags %}
+{# Params: post (annotated with reaction_count, comment_count, reacted), following_ids #}
+<article class="card post" id="post-{{ post.id }}">
+    <header class="post__head">
+        <a href="{% url 'user-profile' post.host_id %}" class="avatar {% if post.host.is_online %}is-online{% endif %}"><img src="{{ post.host.avatar_url }}" alt="" /></a>
+        <div class="post__who">
+            <a href="{% url 'user-profile' post.host_id %}" class="post__name">{{ post.host.display_name }}</a>
+            <span class="post__meta">@{{ post.host.username }} · {{ post.created|timesince }} ago</span>
+        </div>
+        {% if user.is_authenticated and post.host_id != user.id %}
+        <form method="post" action="{% url 'follow-user' post.host_id %}" data-toggle="follow">{% csrf_token %}
+            {% if post.host_id in following_ids %}
+            <button class="btn btn--sm btn--ghost" type="submit">Following</button>
+            {% else %}
+            <button class="btn btn--sm btn--primary" type="submit">Follow</button>
+            {% endif %}
+        </form>
+        {% endif %}
+    </header>
+
+    {% if post.caption %}<p class="post__caption">{{ post.caption }}</p>{% endif %}
+    {% include 'includes/voice_note.html' with src=post.body.url %}
+
+    <footer class="post__actions">
+        {% if user.is_authenticated %}
+        <form class="inline-form" method="post" action="{% url 'react' post.id %}" data-toggle="react">{% csrf_token %}
+            <button class="action {% if post.reacted %}is-on{% endif %}" type="submit" aria-label="Like">{% icon 'heart' %}<span class="count">{{ post.reaction_count }}</span></button>
+        </form>
+        {% else %}
+        <a class="action" href="{% url 'login' %}?next={{ request.path|urlencode }}">{% icon 'heart' %}<span class="count">{{ post.reaction_count }}</span></a>
+        {% endif %}
+        <a class="action" href="{% url 'post' post.id %}">{% icon 'comment' %}{{ post.comment_count }}</a>
+        {% if user.id == post.host_id %}
+        <a class="action action--right" href="{% url 'update-post' post.id %}" title="Edit caption">{% icon 'edit' %}</a>
+        <a class="action" href="{% url 'delete-post' post.id %}" title="Delete">{% icon 'trash' %}</a>
+        {% endif %}
+    </footer>
+</article>

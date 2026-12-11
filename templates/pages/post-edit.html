@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}Edit post — Oradio{% endblock %}
+{% block body %}
+<div class="page">
+    <div class="page__bar">
+        <a class="icon-btn" href="{{ post.get_absolute_url }}" aria-label="Back">{% icon 'back' %}</a>
+        <h1>Edit caption</h1>
+    </div>
+    <div class="page__inner page__inner--narrow">
+        <form class="card" method="post">{% csrf_token %}
+            {% include 'includes/form_fields.html' %}
+            {% include 'includes/voice_note.html' with src=post.body.url %}
+            <div style="display:flex;gap:10px;margin-top:16px">
+                <button class="btn btn--primary" type="submit">Save</button>
+                <a class="btn" href="{{ post.get_absolute_url }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

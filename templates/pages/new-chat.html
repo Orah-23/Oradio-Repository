@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}New chat — Oradio{% endblock %}
+{% block body %}
+<div class="page" style="background:var(--panel)">
+    <div class="page__bar">
+        <a class="icon-btn" href="{% url 'inbox' %}" aria-label="Back">{% icon 'back' %}</a>
+        <h1>New chat</h1>
+    </div>
+    <div class="page__inner page__inner--narrow" style="padding:8px 0">
+        <div style="padding:8px 16px"><label class="search">{% icon 'search' %}<input type="search" placeholder="Search people" data-filter=".contact-row" aria-label="Search people" /></label></div>
+        {% for p in people %}
+        <a class="contact-row" href="{% url 'conversation' p.id %}">
+            <span class="avatar avatar--lg {% if p.is_online %}is-online{% endif %}"><img src="{{ p.avatar_url }}" alt="" /></span>
+            <div><div style="font-weight:500">{{ p.display_name }}</div><div class="muted" style="font-size:13px">@{{ p.username }}</div></div>
+        </a>
+        {% empty %}
+        <div class="empty"><h2>No one else is here yet</h2><p>Invite a friend to join Oradio.</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

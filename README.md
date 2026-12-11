@@ -1,4 +1,4 @@
-# 🎙️ Oradio
+# Oradio
 
 > **Listen to the world.** A voice-first social platform where every post, comment, and reply is an audio recording.
 
@@ -18,11 +18,13 @@ Oradio is a Django-based audio social network. Instead of typing posts and comme
 - **Voice comments** — comment on posts with audio recordings
 - **Threaded replies** — reply to comments with nested audio threads
 - **Reactions** — like/unlike posts with a heart button
-- **Follow system** — follow and unfollow other users
-- **Messenger** — direct text messaging between users
-- **Online presence** — green dot shows who's currently active (5 min window)
+- **Follow system** — follow/unfollow without a page reload, plus a *Following* feed tab
+- **WhatsApp-style messenger** — text + voice notes, read receipts (✓✓), unread badges, date separators, live polling
+- **Amber/orange theme** — dark by default on dark-mode devices, light otherwise, with a manual toggle
+- **Mobile layout** — bottom tab bar and single-column chats on phones
+- **Online presence** — orange dot shows who's currently active (5 min window)
 - **Search** — search posts by caption or author name
-- **User profiles** — avatar, bio, follower/following counts
+- **User profiles** — avatar (auto-rotated, resized to 800px and saved as JPEG), bio, follower/following counts
 - **Auth** — register, login, logout with Django's auth system
 - **Ownership guards** — only post/comment owners can delete their content
 
@@ -45,41 +47,26 @@ Oradio is a Django-based audio social network. Instead of typing posts and comme
 ## Project Structure
 
 ```
-oradio/
-├── base/                        # Main Django app
-│   ├── migrations/
-│   ├── api/                     # REST API (DRF)
-│   ├── admin.py                 # Admin registrations
-│   ├── apps.py
-│   ├── forms.py                 # UserCreationForm, UserForm, PostForm
-│   ├── middleware.py            # LastSeenMiddleware (online presence)
-│   ├── models.py                # User, Post, Comment, Message
-│   ├── urls.py                  # App URL patterns
-│   └── views.py                 # All views
-├── oradio/                      # Django project config
-│   ├── settings.py
-│   ├── urls.py                  # Root URL config
-│   ├── asgi.py
-│   └── wsgi.py
+Oradio-Repository/
+├── base/                          # Main Django app
+│   ├── api/                       # Read-only REST API (DRF)
+│   ├── migrations/0001_initial.py # Committed — required for the custom User model
+│   ├── templatetags/oradio_tags.py# icon tag + WhatsApp-style time filters
+│   ├── admin.py  apps.py  forms.py
+│   ├── context_processors.py      # unread badge on every page
+│   ├── middleware.py              # LastSeenMiddleware (throttled)
+│   ├── models.py  validators.py  views.py  urls.py  tests.py
+├── oradio/                        # Django project config (settings read env vars)
 ├── static/
-│   ├── js/script.js             # Dropdown, avatar preview, audio exclusivity
-│   ├── media/                   # Default avatar, icons, logo
-│   └── styles/style.css         # Main stylesheet
+│   ├── img/                       # logo.svg, avatar.svg (default avatar)
+│   ├── js/                        # app.js (player, toggles) · recorder.js · chat.js
+│   └── styles/style.css           # Single stylesheet, light + dark tokens
 ├── templates/
-│   ├── home.html
-│   ├── navbar.html
-│   └── theme/
-│       ├── create-post.html
-│       ├── conversation.html
-│       ├── delete.html
-│       ├── feed.html
-│       ├── login.html
-│       ├── messenger.html
-│       ├── post.html
-│       ├── profile.html
-│       ├── register.html
-│       └── update-profile.html
-├── db.sqlite3
+│   ├── base.html  chat_base.html  auth_base.html   # layouts (no copy-pasted <html>)
+│   ├── includes/                  # rail, post_card, voice_note, voice_composer, …
+│   └── pages/                     # one template per screen
+├── media/                         # user uploads (git-ignored, created on demand)
+├── requirements.txt
 └── manage.py
 ```
 
@@ -94,7 +81,7 @@ oradio/
 | last_name | CharField | |
 | email | EmailField | unique |
 | bio | TextField | optional |
-| avatar | ImageField | defaults to avatar.svg |
+| avatar | ImageField | optional; falls back to the bundled `static/img/avatar.svg` |
 | last_seen | DateTimeField | updated by middleware |
 | followers | ManyToManyField(self) | symmetrical=False |
 
@@ -123,7 +110,8 @@ oradio/
 |---|---|---|
 | sender | ForeignKey(User) | related_name: sent_messages |
 | recipient | ForeignKey(User) | related_name: received_messages |
-| body | TextField | |
+| body | TextField | optional if `audio` is set |
+| audio | FileField | voice note, uploads to `messages/` |
 | is_read | BooleanField | default False |
 | created | DateTimeField | |
 
@@ -131,26 +119,24 @@ oradio/
 
 ## URL Reference
 
-| URL | Name | View | Auth required |
+| URL | Name | Auth | Notes |
 |---|---|---|---|
-| `/` | `home` | Home feed | No |
-| `/login/` | `login` | Login | No |
-| `/logout/` | `logout` | Logout | No |
-| `/register/` | `register` | Register | No |
-| `/post/<pk>/` | `post` | Post detail + comments | No |
-| `/profile/<pk>/` | `user-profile` | User profile | No |
-| `/create-post/` | `create-post` | Create post | ✅ |
-| `/delete-post/<pk>/` | `delete-post` | Delete post | ✅ |
-| `/delete-comment/<pk>/` | `delete-comment` | Delete comment | ✅ |
-| `/reply-comment/<pk>/` | `reply-comment` | Reply to comment | ✅ |
-| `/update-user/` | `update-user` | Edit profile | ✅ |
-| `/follow-user/<pk>/` | `follow-user` | Follow user | ✅ |
-| `/unfollow-user/<pk>/` | `unfollow-user` | Unfollow user | ✅ |
-| `/react/<pk>/` | `react` | React to post | ✅ |
-| `/unreact/<pk>/` | `unreact` | Remove reaction | ✅ |
-| `/inbox/` | `inbox` | Message inbox | ✅ |
-| `/conversation/<pk>/` | `conversation` | Chat with user | ✅ |
-| `/new-conversation/<pk>/` | `new-conversation` | Start conversation | ✅ |
+| `/` | `home` | – | Feed (`?tab=following`, `?q=`, `?page=`) |
+| `/login/` `/register/` | `login` `register` | – | |
+| `/logout/` | `logout` | ✅ | **POST only** |
+| `/post/<id>/` | `post` | – | Detail + comments (POST = voice comment) |
+| `/profile/<id>/` | `user-profile` | – | |
+| `/create-post/` | `create-post` | ✅ | |
+| `/update-post/<id>/` `/delete-post/<id>/` | | ✅ | owner only |
+| `/reply-comment/<id>/` `/delete-comment/<id>/` | | ✅ | |
+| `/update-user/` | `update-user` | ✅ | |
+| `/follow-user/<user_id>/` | `follow-user` | ✅ | POST toggle |
+| `/react/<post_id>/` | `react` | ✅ | POST toggle |
+| `/chats/` | `inbox` | ✅ | Chat list |
+| `/chats/new/` | `new-chat` | ✅ | Pick someone to message |
+| `/chats/<user_id>/` | `conversation` | ✅ | Thread |
+| `/chats/<user_id>/send/` `/poll/` | | ✅ | JSON endpoints used by chat.js |
+| `/api/`, `/api/posts/`, `/api/posts/<id>/` | | – | read-only |
 
 ---
 
@@ -173,7 +159,9 @@ venv\Scripts\activate        # Windows
 # source venv/bin/activate   # macOS/Linux
 
 # 3. Install dependencies
-pip install django==6.0.3 djangorestframework django-cors-headers pillow
+pip install -r requirements.txt
+# Termux (Android): run `pkg install python-pillow` first and create the venv with
+# `python -m venv --system-site-packages venv`, then install the rest of the requirements
 
 # 4. Apply migrations
 python manage.py migrate
@@ -181,7 +169,10 @@ python manage.py migrate
 # 5. Create a superuser (optional)
 python manage.py createsuperuser
 
-# 6. Run the development server
+# 6. (optional) run the tests
+python manage.py test
+
+# 7. Run the development server
 python manage.py runserver
 ```
 
@@ -191,15 +182,17 @@ Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 
 ## Configuration Notes
 
-**`settings.py` — important settings:**
+**Environment variables** (all optional for local development):
 
-```python
-AUTH_USER_MODEL = 'base.User'   # Custom user model
-MEDIA_ROOT = BASE_DIR / 'static/media'
-MEDIA_URL = '/media/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
-CORS_ALLOW_ALL_ORIGINS = True   # Restrict in production
-```
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | **Set this in production** |
+| `DJANGO_DEBUG` | `False` in production |
+| `DJANGO_ALLOWED_HOSTS` | comma-separated hosts |
+| `DJANGO_TIME_ZONE` | e.g. `Africa/Johannesburg` — chat times are shown in this zone |
+| `DJANGO_CORS_ORIGINS` | comma-separated origins allowed to call `/api/` |
+
+Uploads go to `media/` (outside `static/`, so they never collide with project assets).
 
 **Middleware order matters** — `LastSeenMiddleware` must come after `AuthenticationMiddleware`:
 
@@ -216,13 +209,13 @@ MIDDLEWARE = [
 
 ## Key Frontend Behaviours
 
-**Exclusive audio playback** — only one voice note plays at a time. When a new one starts, all others pause automatically via the `onplay="pauseOthers(this)"` inline handler on every `<audio>` element.
+**Voice-note player** — WhatsApp-style bubble with waveform, click-to-seek, 1×/1.5×/2× speed. Only one plays at a time.
 
-**Animated waveform** — the recording UI shows 12 animated bars that bounce while recording, with a pulsing red REC indicator.
+**One recorder, everywhere** — `recorder.js` powers posts, comments, replies and chat. It picks a format the browser supports (WebM/Opus, or MP4 on Safari), shows a live timer, lets you review before posting, and releases the microphone when done.
 
-**Live chat refresh** — the conversation page polls for new messages every 5 seconds using `fetch()` and replaces the messages container without a full page reload.
+**Chat** — text box swaps to a mic button when empty; recordings send instantly. New messages and read receipts arrive via a 3-second poll (paused while the tab is hidden).
 
-**Avatar preview** — on the update profile page, selecting a new avatar image shows a live preview before saving.
+**Instant likes & follows** — handled with `fetch()`; falls back to normal form posts without JavaScript.
 
 ---
 
@@ -233,16 +226,16 @@ Register at `/admin/` using your superuser credentials. The following models are
 - `User` (with full UserAdmin interface)
 - `Post`
 - `Comment`
+- `Message`
 
 ---
 
 ## Known Limitations
 
 - Audio is stored as raw files (WebM/WAV) — no transcoding or compression
-- Messages refresh via polling (every 5s), not WebSockets — not suitable for high-traffic production use
-- `CORS_ALLOW_ALL_ORIGINS = True` should be restricted before deploying
+- Messages refresh via polling (every 3s), not WebSockets (Django Channels would be the next step) — not suitable for high-traffic production use
 - SQLite is used for development — switch to PostgreSQL for production
-- `SECRET_KEY` in `settings.py` must be rotated and moved to environment variables before deployment
+- The old development `SECRET_KEY` was committed to git history — set a new `DJANGO_SECRET_KEY` for any real deployment
 
 ---
 

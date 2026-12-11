@@ -1,0 +1,7 @@
+{% if messages %}
+<div class="flash" role="status">
+    {% for message in messages %}
+    <div class="flash__item flash__item--{{ message.level_tag }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}

@@ -10,5 +10,5 @@ from . import views
 urlpatterns = [
     path('',  views.getRoutes),
     path('posts/', views.getPosts),
-    path('posts/<str:pk>/', views.getPost),
+    path('posts/<int:pk>/', views.getPost),
 ]

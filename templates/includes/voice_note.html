@@ -1,0 +1,11 @@
+{% load oradio_tags %}
+{# Usage: {% include 'includes/voice_note.html' with src=post.body.url %}  (src may be empty for composer previews) #}
+<div class="vn" data-src="{{ src }}">
+    <button type="button" class="vn__btn" aria-label="Play voice note">{% icon 'play' 'i-play' %}{% icon 'pause' 'i-pause' %}</button>
+    <div class="vn__body">
+        <div class="vn__wave"></div>
+        <span class="vn__time">0:00</span>
+    </div>
+    <button type="button" class="vn__speed" aria-label="Playback speed">1×</button>
+    <noscript><audio controls src="{{ src }}"></audio></noscript>
+</div>

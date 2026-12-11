@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block rail %}{% endblock %}
+{% block body %}
+<div class="auth">
+    <div class="auth__card">
+        <div class="auth__logo">
+            <img src="{% static 'img/logo.svg' %}" alt="" />
+            <h1>Oradio</h1>
+            <p class="muted">{% block tagline %}Listen to the world.{% endblock %}</p>
+        </div>
+        {% block auth_body %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

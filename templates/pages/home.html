@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block body %}
+<div class="page">
+    <div class="page__bar">
+        <h1>Feed</h1>
+        {% if user.is_authenticated %}
+        <div class="tabs">
+            <a class="tab {% if tab == 'all' %}is-active{% endif %}" href="?tab=all{% if q %}&q={{ q|urlencode }}{% endif %}">All</a>
+            <a class="tab {% if tab == 'following' %}is-active{% endif %}" href="?tab=following{% if q %}&q={{ q|urlencode }}{% endif %}">Following</a>
+        </div>
+        {% endif %}
+        <form method="get" class="search search--bar">
+            {% icon 'search' %}<input name="q" value="{{ q }}" placeholder="Search voices" aria-label="Search" />
+            <input type="hidden" name="tab" value="{{ tab }}" />
+        </form>
+    </div>
+
+    <div class="page__inner">
+        {% for post in page %}
+            {% include 'includes/post_card.html' %}
+        {% empty %}
+            <div class="empty">
+                {% icon 'radio' %}
+                <h2>{% if q %}Nothing matches “{{ q }}”{% elif tab == 'following' %}Nobody to hear yet{% else %}No voices yet{% endif %}</h2>
+                <p>{% if tab == 'following' %}Follow people from the All tab to fill this feed.{% else %}Be the first to post a voice note.{% endif %}</p>
+            </div>
+        {% endfor %}
+
+        {% if page.has_next %}
+        <a class="btn btn--ghost btn--block" href="?tab={{ tab }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Load older posts</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

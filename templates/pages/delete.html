@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}Delete {{ kind }} — Oradio{% endblock %}
+{% block body %}
+<div class="page">
+    <div class="page__inner page__inner--narrow" style="padding-top:12vh">
+        <form class="card" method="post" style="text-align:center">{% csrf_token %}
+            <h2 style="margin-bottom:8px">Delete {{ kind }}?</h2>
+            <p class="muted" style="margin-bottom:20px">“{{ label|truncatechars:80 }}” will be permanently removed.</p>
+            <div style="display:flex;gap:10px;justify-content:center">
+                <button class="btn btn--danger" type="submit">{% icon 'trash' %}Delete</button>
+                <a class="btn" href="javascript:history.back()">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load static oradio_tags %}
+{% with active=request.resolver_match.url_name %}
+<nav class="rail" aria-label="Main">
+    <a class="rail__logo" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt="Oradio" /></a>
+
+    <a class="rail__btn {% if active == 'inbox' or active == 'conversation' or active == 'new-chat' %}is-active{% endif %}" href="{% url 'inbox' %}" title="Chats">
+        {% icon 'chat' %}
+        {% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}
+    </a>
+    <a class="rail__btn {% if active == 'home' or active == 'post' %}is-active{% endif %}" href="{% url 'home' %}" title="Feed">{% icon 'radio' %}</a>
+    {% if user.is_authenticated %}
+    <a class="rail__btn {% if active == 'create-post' %}is-active{% endif %}" href="{% url 'create-post' %}" title="New voice post">{% icon 'mic' %}</a>
+    {% endif %}
+
+    <span class="rail__spacer"></span>
+
+    <button class="rail__btn theme-toggle" type="button" data-theme-toggle title="Switch theme">
+        {% icon 'moon' 'i-moon' %}{% icon 'sun' 'i-sun' %}
+    </button>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="rail__btn" type="submit" title="Log out">{% icon 'logout' %}</button>
+    </form>
+    <a class="rail__btn {% if active == 'user-profile' or active == 'update-user' %}is-active{% endif %}" href="{% url 'user-profile' user.id %}" title="Profile">
+        <span class="avatar rail__avatar"><img src="{{ user.avatar_url }}" alt="" /></span>
+    </a>
+    {% else %}
+    <a class="rail__btn" href="{% url 'login' %}" title="Log in">{% icon 'user' %}</a>
+    {% endif %}
+</nav>
+{% endwith %}

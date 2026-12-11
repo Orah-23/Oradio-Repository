@@ -1,0 +1,10 @@
+{% extends 'auth_base.html' %}
+{% block title %}Create account — Oradio{% endblock %}
+{% block tagline %}Join the conversation.{% endblock %}
+{% block auth_body %}
+<form method="post">{% csrf_token %}
+    {% include 'includes/form_fields.html' %}
+    <button class="btn btn--primary btn--block" type="submit">Create account</button>
+</form>
+<p class="auth__switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

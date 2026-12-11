@@ -1,0 +1,44 @@
+{% extends 'chat_base.html' %}
+{% load static %}
+{% load oradio_tags %}
+{% block title %}{{ other.display_name }} — Oradio{% endblock %}
+{% block body_class %}in-thread{% endblock %}
+{% block shell_mode %}chat-shell--thread{% endblock %}
+{% block chat_main %}
+<section class="chat-main">
+    <header class="chat-head">
+        <a class="icon-btn chat-head__back" href="{% url 'inbox' %}" aria-label="Back to chats">{% icon 'back' %}</a>
+        <a class="avatar {% if other.is_online %}is-online{% endif %}" href="{% url 'user-profile' other.id %}"><img src="{{ other.avatar_url }}" alt="" /></a>
+        <div class="chat-head__who">
+            <b>{{ other.display_name }}</b>
+            <span id="chat-status" class="{% if other.is_online %}is-online{% endif %}">{{ other|last_seen_text }}</span>
+        </div>
+    </header>
+
+    <div class="thread" id="thread-scroll">
+        <div id="thread" style="display:flex;flex-direction:column"
+             data-poll-url="{% url 'conversation-poll' other.id %}" data-last-id="{{ last_id }}">
+            {% if not has_messages %}<p id="thread-empty" class="day-sep">Say hello to {{ other.display_name }} 👋</p>{% endif %}
+            {{ thread_html }}
+        </div>
+    </div>
+
+    <div class="composer">
+        <form id="chat-form" class="composer__form" method="post" action="{% url 'conversation-send' other.id %}">{% csrf_token %}
+            <input class="composer__input" name="body" type="text" placeholder="Type a message" autocomplete="off" aria-label="Message" />
+            <button class="icon-btn icon-btn--primary send-btn" type="submit" aria-label="Send">{% icon 'send' %}</button>
+        </form>
+        <div class="vc" data-voice-composer data-autosend data-no-redirect data-field="audio" data-url="{% url 'conversation-send' other.id %}">
+            <button type="button" class="icon-btn icon-btn--primary" data-role="record" aria-label="Record voice message">{% icon 'mic' %}</button>
+            <div class="vc-live">
+                <button type="button" class="icon-btn icon-btn--danger" data-role="cancel" aria-label="Cancel">{% icon 'trash' %}</button>
+                <span class="rec-dot"></span><span class="vc-timer" data-role="timer">0:00</span>
+                <div class="vc-wave" aria-hidden="true">{% for _ in "0123456789abcdef" %}<i></i>{% endfor %}</div>
+                <button type="button" class="icon-btn icon-btn--primary" data-role="stop" aria-label="Send voice message">{% icon 'send' %}</button>
+            </div>
+            <div class="vc-review" hidden><button data-role="discard" hidden></button></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

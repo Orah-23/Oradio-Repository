@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}{{ profile_user.display_name }} — Oradio{% endblock %}
+{% block body %}
+<div class="page">
+    <div class="page__bar"><h1>Profile</h1></div>
+    <div class="page__inner">
+        <section class="card profile">
+            <span class="avatar avatar--xl {% if profile_user.is_online %}is-online{% endif %}"><img src="{{ profile_user.avatar_url }}" alt="" /></span>
+            <h2>{{ profile_user.display_name }}</h2>
+            <span class="muted">@{{ profile_user.username }} · {{ profile_user|last_seen_text }}</span>
+            {% if profile_user.bio %}<p>{{ profile_user.bio }}</p>{% endif %}
+            <div class="profile__stats">
+                <span><b>{{ posts|length }}</b><span class="muted">posts</span></span>
+                <span><b data-follower-count>{{ profile_user.total_followers }}</b><span class="muted">followers</span></span>
+                <span><b>{{ profile_user.total_following }}</b><span class="muted">following</span></span>
+            </div>
+            <div class="profile__actions">
+                {% if user.id == profile_user.id %}
+                    <a class="btn" href="{% url 'update-user' %}">{% icon 'edit' %}Edit profile</a>
+                    <a class="btn btn--primary" href="{% url 'create-post' %}">{% icon 'mic' %}New voice post</a>
+                {% elif user.is_authenticated %}
+                    <a class="btn btn--primary" href="{% url 'conversation' profile_user.id %}">{% icon 'chat' %}Message</a>
+                    <form method="post" action="{% url 'follow-user' profile_user.id %}" data-toggle="follow">{% csrf_token %}
+                        <button class="btn {% if not is_following %}btn--primary{% endif %}" type="submit">{% if is_following %}Following{% else %}Follow{% endif %}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+
+        {% for post in posts %}
+            {% include 'includes/post_card.html' with following_ids=following_ids %}
+        {% empty %}
+            <div class="empty">{% icon 'mic' %}<h2>No posts yet</h2></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

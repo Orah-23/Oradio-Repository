@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% comment %}Two-panel WhatsApp layout. Child templates set shell_mode and chat_main.{% endcomment %}
+{% block body %}
+<div class="chat-shell {% block shell_mode %}chat-shell--list{% endblock %}">
+    <aside class="chat-list">
+        <div class="chat-list__head">
+            <h1>Chats</h1>
+            <a class="icon-btn" href="{% url 'new-chat' %}" title="New chat">{% icon 'edit' %}</a>
+        </div>
+        <div class="chat-list__search">
+            <label class="search">{% icon 'search' %}<input type="search" placeholder="Search chats" data-filter=".chat-row" aria-label="Search chats" /></label>
+        </div>
+        <div class="chat-list__items">
+            {% include 'includes/chat_list.html' %}
+        </div>
+    </aside>
+    {% block chat_main %}{% endblock %}
+</div>
+{% endblock %}

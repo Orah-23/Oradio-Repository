@@ -1,0 +1,21 @@
+{% load oradio_tags %}
+{% comment %}
+Record → review → send component (see static/js/recorder.js).
+Params: url, field (default "media"), label, submit_label, extra (CSS selector of inputs to send along).
+{% endcomment %}
+<div class="vc" data-voice-composer data-url="{{ url }}" data-field="{{ field|default:'media' }}"{% if extra %} data-extra="{{ extra }}"{% endif %}>
+    <button type="button" class="btn btn--primary" data-role="record">{% icon 'mic' %}{{ label|default:'Record' }}</button>
+
+    <div class="vc-live">
+        <button type="button" class="icon-btn icon-btn--danger" data-role="cancel" aria-label="Cancel recording">{% icon 'trash' %}</button>
+        <span class="rec-dot"></span><span class="vc-timer" data-role="timer">0:00</span>
+        <div class="vc-wave" aria-hidden="true">{% for _ in "0123456789abcdef" %}<i></i>{% endfor %}</div>
+        <button type="button" class="icon-btn icon-btn--primary" data-role="stop" aria-label="Finish recording">{% icon 'stop' %}</button>
+    </div>
+
+    <div class="vc-review">
+        <button type="button" class="icon-btn icon-btn--danger" data-role="discard" aria-label="Discard">{% icon 'trash' %}</button>
+        {% include 'includes/voice_note.html' with src='' %}
+        <button type="button" class="btn btn--primary" data-role="submit">{{ submit_label|default:'Post' }}</button>
+    </div>
+</div>

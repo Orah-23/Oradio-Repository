@@ -1,0 +1,16 @@
+{% extends 'auth_base.html' %}
+{% block title %}Log in — Oradio{% endblock %}
+{% block auth_body %}
+<form method="post">{% csrf_token %}
+    <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" autofocus required />
+    </div>
+    <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Log in</button>
+</form>
+<p class="auth__switch">No account yet? <a href="{% url 'register' %}">Sign up</a></p>
+{% endblock %}

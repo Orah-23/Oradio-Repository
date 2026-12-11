@@ -26,3 +26,6 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# User uploads (avatars, voice notes) live outside static/
+/media/

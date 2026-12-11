@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}{{ post.host.display_name }}’s post — Oradio{% endblock %}
+{% block body %}
+<div class="page">
+    <div class="page__bar">
+        <a class="icon-btn" href="{% url 'home' %}" aria-label="Back">{% icon 'back' %}</a>
+        <h1>Voice post</h1>
+    </div>
+    <div class="page__inner">
+        {% include 'includes/post_card.html' %}
+
+        <section class="card">
+            <h2 style="font-size:16px;margin-bottom:10px">Comments ({{ post.comment_count }})</h2>
+
+            {% if user.is_authenticated %}
+            <div class="recorder-card" style="margin-bottom:8px">
+                {% url 'post' post.id as post_url %}
+                {% include 'includes/voice_composer.html' with url=post_url label='Record a comment' submit_label='Post comment' %}
+            </div>
+            {% else %}
+            <p class="muted"><a href="{% url 'login' %}?next={{ request.path|urlencode }}" style="color:var(--accent);font-weight:600">Log in</a> to comment.</p>
+            {% endif %}
+
+            {% for comment in comments %}
+            <div class="comment" id="comment-{{ comment.id }}">
+                <div class="comment__head">
+                    <a class="avatar avatar--sm" href="{% url 'user-profile' comment.user_id %}"><img src="{{ comment.user.avatar_url }}" alt="" /></a>
+                    <a href="{% url 'user-profile' comment.user_id %}"><b>{{ comment.user.display_name }}</b></a>
+                    <span class="muted">{{ comment.created|timesince }} ago</span>
+                    {% if user.id == comment.user_id %}<a class="icon-btn icon-btn--danger" style="margin-left:auto" href="{% url 'delete-comment' comment.id %}" title="Delete">{% icon 'trash' %}</a>{% endif %}
+                </div>
+                {% include 'includes/voice_note.html' with src=comment.body.url %}
+
+                {% if user.is_authenticated %}
+                <div class="comment__actions">
+                    <button class="btn btn--sm" type="button" data-toggle-target="reply-{{ comment.id }}">Reply</button>
+                </div>
+                <div class="reply-box" id="reply-{{ comment.id }}" hidden>
+                    {% url 'reply-comment' comment.id as reply_url %}
+                    {% include 'includes/voice_composer.html' with url=reply_url label='Record reply' submit_label='Send reply' %}
+                </div>
+                {% endif %}
+
+                {% if comment.replies.all %}
+                <div class="replies">
+                    {% for reply in comment.replies.all %}
+                    <div class="comment">
+                        <div class="comment__head">
+                            <a class="avatar avatar--sm" href="{% url 'user-profile' reply.user_id %}"><img src="{{ reply.user.avatar_url }}" alt="" /></a>
+                            <b>{{ reply.user.display_name }}</b>
+                            <span class="muted">{{ reply.created|timesince }} ago</span>
+                            {% if user.id == reply.user_id %}<a class="icon-btn icon-btn--danger" style="margin-left:auto" href="{% url 'delete-comment' reply.id %}" title="Delete">{% icon 'trash' %}</a>{% endif %}
+                        </div>
+                        {% include 'includes/voice_note.html' with src=reply.body.url %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="muted" style="padding:12px 0">No comments yet. Be the first!</p>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

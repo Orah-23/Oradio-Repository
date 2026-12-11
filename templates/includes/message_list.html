@@ -1,0 +1,8 @@
+{% load oradio_tags %}{% for m in chat_messages %}<div class="msg-wrap" data-id="{{ m.id }}">
+{% if m.show_date %}<div class="day-sep">{{ m.created|chat_day }}</div>{% endif %}
+<div class="msg {% if m.sender_id == user.id %}msg--out{% endif %}" data-id="{{ m.id }}" data-read="{% if m.is_read %}1{% else %}0{% endif %}">
+    {% if m.audio %}{% include 'includes/voice_note.html' with src=m.audio.url %}{% endif %}
+    {% if m.body %}<p class="msg__text">{{ m.body }}</p>{% endif %}
+    <span class="msg__foot">{{ m.created|clock }}{% if m.sender_id == user.id %}<svg class="i ticks" aria-hidden="true"><use href="#i-ticks"/></svg>{% endif %}</span>
+</div>
+</div>{% endfor %}

@@ -1,0 +1,10 @@
+{% comment %}Renders a Django form with labels, help text and per-field errors. Optional: skip="field_name".{% endcomment %}
+{% if form.non_field_errors %}<ul class="errorlist" style="color:var(--danger);margin-bottom:12px;list-style:none">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+{% for field in form %}{% if field.name != skip %}
+<div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+    {{ field.errors }}
+</div>
+{% endif %}{% endfor %}

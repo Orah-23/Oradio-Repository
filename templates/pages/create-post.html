@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}New voice post — Oradio{% endblock %}
+{% block body %}
+<div class="page">
+    <div class="page__bar">
+        <a class="icon-btn" href="{% url 'home' %}" aria-label="Back">{% icon 'back' %}</a>
+        <h1>New voice post</h1>
+    </div>
+    <div class="page__inner page__inner--narrow">
+        <section class="card recorder-card">
+            <div class="field" style="margin:0">
+                <label for="caption">Caption</label>
+                <input id="caption" name="caption" type="text" maxlength="300" placeholder="What’s this about?" />
+            </div>
+            {% url 'create-post' as create_url %}
+            {% include 'includes/voice_composer.html' with url=create_url extra='#caption' label='Start recording' submit_label='Upload' %}
+            <p class="muted" style="font-size:13px">Tap record, speak, then review your voice note before you upload it.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

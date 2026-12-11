@@ -5,35 +5,34 @@ Description: URLs for Oradio website.
 """
 
 from django.urls import path
+
 from . import views
 
 urlpatterns = [
-    path('login/', views.loginUser, name="login"),
-    path('logout/', views.logoutUser, name="logout"),
-    path('register/', views.registerUser, name="register"),
+    # Auth
+    path('login/', views.loginUser, name='login'),
+    path('logout/', views.logoutUser, name='logout'),
+    path('register/', views.registerUser, name='register'),
+    path('update-user/', views.updateUser, name='update-user'),
 
-    path('', views.home, name="home"),
-    path('post/<str:pk>/', views.post, name="post"),
-    path('profile/<str:pk>/', views.userProfile, name="user-profile"),
+    # Feed
+    path('', views.home, name='home'),
+    path('post/<int:pk>/', views.post, name='post'),
+    path('profile/<int:pk>/', views.userProfile, name='user-profile'),
+    path('create-post/', views.createPost, name='create-post'),
+    path('update-post/<int:pk>/', views.updatePost, name='update-post'),
+    path('delete-post/<int:pk>/', views.deletePost, name='delete-post'),
+    path('reply-comment/<int:pk>/', views.replyComment, name='reply-comment'),
+    path('delete-comment/<int:pk>/', views.deleteComment, name='delete-comment'),
 
-    path('create-post/', views.createPost, name="create-post"),
-    path('update-post/<str:pk>/', views.updatePost, name="update-post"),
-    path('delete-post/<str:pk>/', views.deletePost, name="delete-post"),
-    
-    path('reply-comment/<str:pk>/', views.replyComment, name="reply-comment"),
-    path('delete-comment/<str:pk>/', views.deleteComment, name="delete-comment"),
+    # Social (POST-only toggles)
+    path('follow-user/<int:pk>/', views.followUser, name='follow-user'),
+    path('react/<int:pk>/', views.react, name='react'),
 
-    path('update-user/', views.updateUser, name="update-user"),
-    
-    path('follow-user/<str:pk>/', views.followUser, name="follow-user"),
-    path('unfollow-user/<str:pk>/', views.unfollowUser, name="unfollow-user"),
-    
-    path('react/<str:pk>/', views.react, name="react"),
-    path('unreact/<str:pk>/', views.unreact, name="unreact"),
-    
-    path('inbox/', views.inbox, name='inbox'),
-    path('conversation/<str:pk>/', views.conversation, name='conversation'),
-    path('new-conversation/<str:pk>/', views.newConversation, name='new-conversation'),
-    
-    path('reply-comment/<str:pk>/', views.replyComment, name="reply-comment"),
+    # Messenger
+    path('chats/', views.inbox, name='inbox'),
+    path('chats/new/', views.newChat, name='new-chat'),
+    path('chats/<int:pk>/', views.conversation, name='conversation'),
+    path('chats/<int:pk>/send/', views.conversationSend, name='conversation-send'),
+    path('chats/<int:pk>/poll/', views.conversationPoll, name='conversation-poll'),
 ]

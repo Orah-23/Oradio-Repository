@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load oradio_tags %}
+{% block title %}Edit profile — Oradio{% endblock %}
+{% block body %}
+<div class="page">
+    <div class="page__bar">
+        <a class="icon-btn" href="{% url 'user-profile' user.id %}" aria-label="Back">{% icon 'back' %}</a>
+        <h1>Edit profile</h1>
+    </div>
+    <div class="page__inner page__inner--narrow">
+        <form class="card" method="post" enctype="multipart/form-data">{% csrf_token %}
+            <div class="avatar-edit">
+                <span class="avatar avatar--xl"><img id="avatar-preview" src="{{ user.avatar_url }}" alt="" /></span>
+                <div class="field" style="margin:0">{{ form.avatar }}{{ form.avatar.errors }}</div>
+            </div>
+            {% include 'includes/form_fields.html' with skip='avatar' %}
+            <button class="btn btn--primary btn--block" type="submit">Save changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    document.getElementById('id_avatar')?.setAttribute('data-preview', '#avatar-preview');
+</script>
+{% endblock %}
