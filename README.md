@@ -1,4 +1,4 @@
-# Oradio
+# 🎙️ Oradio
 
 > **Listen to the world.** A voice-first social platform where every post, comment, and reply is an audio recording.
 
@@ -38,7 +38,7 @@ Oradio is a Django-based audio social network. Instead of typing posts and comme
 | API | Django REST Framework 3.17.1 |
 | CORS | django-cors-headers 4.9.0 |
 | Image handling | Pillow 12.2.0 |
-| Database | SQLite (development) |
+| Database | PostgreSQL |
 | Frontend | Vanilla HTML/CSS/JS |
 | Fonts | Playfair Display, DM Sans, DM Mono (Google Fonts) |
 
@@ -163,10 +163,13 @@ pip install -r requirements.txt
 # Termux (Android): run `pkg install python-pillow` first and create the venv with
 # `python -m venv --system-site-packages venv`, then install the rest of the requirements
 
-# 3b. (optional) PostgreSQL instead of SQLite
-#     (the psycopg driver is already in requirements.txt; it needs the libpq client library:
-#      Termux `pkg install libpq`, Debian/Ubuntu `sudo apt install libpq5`, macOS `brew install libpq`)
-#     export DB_NAME=oradio DB_USER=postgres DB_PASSWORD=...   # database must already exist
+# 3b. Set up PostgreSQL
+#     The psycopg driver is already in requirements.txt; it needs the libpq client library:
+#     Termux `pkg install libpq`, Debian/Ubuntu `sudo apt install libpq5`, macOS `brew install libpq`
+#     Create the database first, e.g.  createdb oradio
+#     Termux server: pkg install postgresql && initdb $PREFIX/var/lib/postgresql
+#                    pg_ctl -D $PREFIX/var/lib/postgresql -l ~/pg.log start
+export DB_NAME=oradio DB_USER=postgres     # add DB_PASSWORD / DB_HOST / DB_PORT if needed
 
 # 4. Apply migrations
 python manage.py migrate
@@ -195,7 +198,7 @@ Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 | `DJANGO_DEBUG` | `False` in production |
 | `DJANGO_ALLOWED_HOSTS` | comma-separated hosts |
 | `DJANGO_TIME_ZONE` | e.g. `Africa/Johannesburg` — chat times are shown in this zone |
-| `DB_NAME` | Set to use PostgreSQL (unset = SQLite). Also `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` |
+| `DB_NAME` | **PostgreSQL database name — set this to run the app.** Also `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` |
 | `DJANGO_CORS_ORIGINS` | comma-separated origins allowed to call `/api/` |
 
 Uploads go to `media/` (outside `static/`, so they never collide with project assets).
@@ -240,7 +243,7 @@ Register at `/admin/` using your superuser credentials. The following models are
 
 - Audio is stored as raw files (WebM/WAV) — no transcoding or compression
 - Messages refresh via polling (every 3s), not WebSockets (Django Channels would be the next step) — not suitable for high-traffic production use
-- SQLite is used for development — switch to PostgreSQL for production
+- If `DB_NAME` is not set, Django quietly falls back to a local `db.sqlite3` file, so always set it before running the app
 - The old development `SECRET_KEY` was committed to git history — set a new `DJANGO_SECRET_KEY` for any real deployment
 
 ---
