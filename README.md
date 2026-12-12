@@ -163,6 +163,11 @@ pip install -r requirements.txt
 # Termux (Android): run `pkg install python-pillow` first and create the venv with
 # `python -m venv --system-site-packages venv`, then install the rest of the requirements
 
+# 3b. (optional) PostgreSQL instead of SQLite
+#     (the psycopg driver is already in requirements.txt; it needs the libpq client library:
+#      Termux `pkg install libpq`, Debian/Ubuntu `sudo apt install libpq5`, macOS `brew install libpq`)
+#     export DB_NAME=oradio DB_USER=postgres DB_PASSWORD=...   # database must already exist
+
 # 4. Apply migrations
 python manage.py migrate
 
@@ -190,6 +195,7 @@ Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 | `DJANGO_DEBUG` | `False` in production |
 | `DJANGO_ALLOWED_HOSTS` | comma-separated hosts |
 | `DJANGO_TIME_ZONE` | e.g. `Africa/Johannesburg` — chat times are shown in this zone |
+| `DB_NAME` | Set to use PostgreSQL (unset = SQLite). Also `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` |
 | `DJANGO_CORS_ORIGINS` | comma-separated origins allowed to call `/api/` |
 
 Uploads go to `media/` (outside `static/`, so they never collide with project assets).

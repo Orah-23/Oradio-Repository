@@ -29,3 +29,5 @@ Thumbs.db
 
 # User uploads (avatars, voice notes) live outside static/
 /media/
+venv/
+/media/
